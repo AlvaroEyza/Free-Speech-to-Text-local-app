@@ -1,0 +1,39 @@
+{
+  "name": "just-type",
+  "version": "1.0.0",
+  "description": "A simple desktop speech-to-text notepad.",
+  "main": "main.js",
+  "author": "Just Type",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^36.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "app.justtype.desktop",
+    "productName": "Just Type",
+    "files": [
+      "index.html",
+      "main.js",
+      "preload.js",
+      "package.json",
+      "assets/**",
+      "vendor/**",
+      "models/**"
+    ],
+    "win": {
+      "icon": "assets/just-type.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    }
+  },
+  "dependencies": {
+    "@lichess-org/vosk-browser": "^0.0.3"
+  }
+}

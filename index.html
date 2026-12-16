@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>Just Type</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #252923;
+      background: #f7f6f2;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px 20px;
+    }
+
+    main {
+      width: min(100%, 760px);
+    }
+
+    .paper {
+      min-height: min(68vh, 620px);
+      display: flex;
+      flex-direction: column;
+      padding: clamp(24px, 5vw, 48px);
+      background: #fffefa;
+      border: 1px solid #e8e6df;
+      border-radius: 22px;
+      box-shadow: 0 18px 55px rgb(44 47 38 / 7%);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: -.02em;
+    }
+
+    .language {
+      max-width: 150px;
+      padding: 8px 30px 8px 11px;
+      border: 1px solid #e5e4dc;
+      border-radius: 9px;
+      background: #fffefa;
+      color: #53574f;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shortcut-button {
+      padding: 8px 11px;
+      border: 1px solid #e5e4dc;
+      border-radius: 9px;
+      background: #fffefa;
+      color: #53574f;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .shortcut-button:hover { border-color: #b8c5b7; }
+    .shortcut-button:focus-visible, .shortcut-capture:focus-visible, .dialog-button:focus-visible {
+      outline: 3px solid #a9c8ad;
+      outline-offset: 3px;
+    }
+
+    textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 330px;
+      resize: vertical;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #252923;
+      font: 400 clamp(19px, 3vw, 25px)/1.65 Georgia, "Times New Roman", serif;
+    }
+
+    textarea::placeholder { color: #b4b5ad; }
+
+    .bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 24px;
+    }
+
+    .mic-button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 19px;
+      border: 0;
+      border-radius: 12px;
+      background: #42664d;
+      color: white;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s ease, transform .15s ease;
+    }
+
+    .mic-button:hover { background: #35543e; }
+    .mic-button:active { transform: scale(.98); }
+    .mic-button:focus-visible, .language:focus-visible { outline: 3px solid #a9c8ad; outline-offset: 3px; }
+    .mic-button[aria-pressed="true"] { background: #a7473c; }
+
+    .mic-icon { width: 18px; height: 18px; fill: currentColor; }
+
+    .status {
+      min-height: 20px;
+      color: #777b72;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .status[data-state="listening"] { color: #a7473c; }
+    .status[data-state="error"] { color: #a7473c; }
+
+    .shortcut-dialog {
+      width: min(440px, calc(100vw - 32px));
+      padding: 28px;
+      border: 1px solid #e8e6df;
+      border-radius: 18px;
+      background: #fffefa;
+      color: #252923;
+      box-shadow: 0 18px 55px rgb(44 47 38 / 18%);
+    }
+
+    .shortcut-dialog::backdrop { background: rgb(37 41 35 / 45%); }
+    .shortcut-dialog h2 { margin: 0 0 8px; font-size: 20px; }
+    .shortcut-dialog p { margin: 0 0 18px; color: #777b72; font-size: 14px; line-height: 1.5; }
+    .setting-label { display: block; margin-bottom: 7px; color: #53574f; font-size: 13px; font-weight: 600; }
+    .recognition-mode { width: 100%; max-width: none; margin-bottom: 12px; }
+    .recognition-description { min-height: 42px; }
+    .shortcut-dialog .shortcut-help { margin-top: 20px; }
+
+    .shortcut-capture {
+      width: 100%;
+      min-height: 52px;
+      margin-bottom: 12px;
+      border: 1px solid #d6d8cf;
+      border-radius: 10px;
+      background: #f7f6f2;
+      color: #252923;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .shortcut-error {
+      min-height: 20px;
+      margin-bottom: 16px;
+      color: #a7473c;
+      font-size: 13px;
+    }
+
+    .shortcut-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    .dialog-button {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid #e5e4dc;
+      border-radius: 9px;
+      background: #fffefa;
+      color: #53574f;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .dialog-button.primary { border-color: #42664d; background: #42664d; color: white; }
+    .dialog-button:disabled { cursor: wait; opacity: .6; }
+
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .paper { min-height: 82vh; border-radius: 16px; }
+      .bottom { align-items: flex-end; }
+      .status { max-width: 48%; }
+      .toolbar { align-items: flex-start; }
+      .toolbar-actions { align-items: flex-end; flex-direction: column-reverse; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="paper" aria-label="Speech to text notepad">
+      <div class="toolbar">
+        <div class="brand">Just Type</div>
+        <div class="toolbar-actions">
+          <button class="shortcut-button" id="shortcut-settings" type="button" aria-label="Open app settings">
+            Settings: <span id="shortcut-label">Ctrl+P</span>
+          </button>
+          <span class="language">English (US)</span>
+        </div>
+      </div>
+
+      <textarea id="transcript" placeholder="Your words will appear here…" aria-label="Your transcription" spellcheck="false"></textarea>
+
+      <div class="bottom">
+        <button class="mic-button" id="toggle" type="button" aria-pressed="false">
+          <svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2Z"/></svg>
+          <span id="button-label">Start speaking</span>
+        </button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="shortcut-dialog" id="shortcut-dialog" aria-labelledby="shortcut-title">
+    <h2 id="shortcut-title">Settings</h2>
+    <label class="setting-label" for="recognition-mode">Speech recognition</label>
+    <select class="language recognition-mode" id="recognition-mode">
+      <option value="offline">Offline (Vosk model)</option>
+      <option value="web-speech">Web Speech API (online)</option>
+    </select>
+    <p class="recognition-description" id="recognition-description"></p>
+    <p class="shortcut-help">Click the shortcut button, then press a combination using Ctrl or Alt and a letter, number, function key, or Space.</p>
+    <button class="shortcut-capture" id="shortcut-capture" type="button">Ctrl+P</button>
+    <div class="shortcut-error" id="shortcut-error" role="alert"></div>
+    <div class="shortcut-dialog-actions">
+      <button class="dialog-button" id="shortcut-cancel" type="button">Cancel</button>
+      <button class="dialog-button primary" id="shortcut-save" type="button">Save shortcut</button>
+    </div>
+  </dialog>
+
+  <script type="module">
+    import { createVoskClient } from './vendor/vosk.wasm.js';
+
+    const transcript = document.querySelector('#transcript');
+    const toggle = document.querySelector('#toggle');
+    const buttonLabel = document.querySelector('#button-label');
+    const status = document.querySelector('#status');
+    const settingsButton = document.querySelector('#shortcut-settings');
+    const shortcutLabel = document.querySelector('#shortcut-label');
+    const shortcutDialog = document.querySelector('#shortcut-dialog');
+    const recognitionModeSelect = document.querySelector('#recognition-mode');
+    const recognitionDescription = document.querySelector('#recognition-description');
+    const shortcutCapture = document.querySelector('#shortcut-capture');
+    const shortcutError = document.querySelector('#shortcut-error');
+    const shortcutSave = document.querySelector('#shortcut-save');
+    const shortcutCancel = document.querySelector('#shortcut-cancel');
+    let modelPromise;
+    let isListening = false;
+    let isStarting = false;
+    let finalText = '';
+    let mediaStream;
+    let audioContext;
+    let recognizerNode;
+    let currentRecognizer;
+    let pendingShortcut;
+    let isCapturingShortcut = false;
+    let recognitionMode = 'offline';
+    let currentSpeechRecognition;
+
+    function getModel() {
+      if (!modelPromise) {
+        const base = location.origin;
+        modelPromise = createVoskClient({
+          modelUrl: `${base}/models/vosk-model-en-us.tar.gz`,
+          wasmUrl: `${base}/vendor/vosk.wasm`,
+          workerUrl: `${base}/vendor/vosk.worker.js`,
+          logLevel: -1
+        });
+      }
+      return modelPromise;
+    }
+
+    function setStatus(message, state = '') {
+      status.dataset.state = state;
+      status.textContent = message;
+    }
+
+    function appendResult(text, partial = '') {
+      if (text) finalText += `${finalText && !finalText.endsWith(' ') ? ' ' : ''}${text}`;
+      transcript.value = `${finalText}${partial ? `${finalText ? ' ' : ''}${partial}` : ''}`;
+      transcript.scrollTop = transcript.scrollHeight;
+    }
+
+    function setListening(value) {
+      isListening = value;
+      toggle.setAttribute('aria-pressed', String(value));
+      buttonLabel.textContent = value ? 'Stop speaking' : 'Start speaking';
+      if (value) setStatus('Listening…', 'listening');
+      else if (!isStarting) setStatus('');
+    }
+
+    function toggleDictation() {
+      if (isListening) void stop();
+      else if (!isStarting) void start();
+    }
+
+    function showSettings() {
+      Promise.all([window.justType.getShortcut(), window.justType.getRecognitionMode()]).then(([shortcut, mode]) => {
+        pendingShortcut = shortcut.accelerator;
+        shortcutLabel.textContent = shortcut.label;
+        shortcutCapture.textContent = shortcut.label;
+        recognitionMode = mode;
+        recognitionModeSelect.value = mode;
+        updateRecognitionDescription();
+        shortcutError.textContent = '';
+        if (!shortcutDialog.open) shortcutDialog.showModal();
+      }).catch(error => {
+        console.error('Could not load app settings:', error);
+        shortcutError.textContent = 'Could not load the current settings.';
+        if (!shortcutDialog.open) shortcutDialog.showModal();
+      });
+    }
+
+    function updateRecognitionDescription() {
+      if (recognitionMode !== 'web-speech') {
+        recognitionDescription.textContent = 'Runs locally with the bundled Vosk model. Audio stays on this computer.';
+        return;
+      }
+
+      const hasWebSpeech = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognitionDescription.textContent = hasWebSpeech
+        ? 'Requires internet. Audio is sent to the browser speech service for transcription.'
+        : 'Web Speech API is unavailable in this Electron build. Choose offline recognition instead.';
+    }
+
+    async function changeRecognitionMode(mode) {
+      if (isListening || isStarting) {
+        recognitionModeSelect.value = recognitionMode;
+        shortcutError.textContent = 'Stop dictation before changing recognition mode.';
+        return;
+      }
+
+      try {
+        const result = await window.justType.setRecognitionMode(mode);
+        if (!result.ok) {
+          recognitionModeSelect.value = recognitionMode;
+          shortcutError.textContent = result.message;
+          return;
+        }
+        recognitionMode = result.mode;
+        updateRecognitionDescription();
+        shortcutError.textContent = '';
+      } catch (error) {
+        console.error('Could not change recognition mode:', error);
+        recognitionModeSelect.value = recognitionMode;
+        shortcutError.textContent = 'Could not change recognition mode.';
+      }
+    }
+
+    function shortcutKeyFromCode(code) {
+      if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+      if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+      if (/^F(?:[1-9]|1[0-2])$/.test(code)) return code;
+      if (code === 'Space') return 'Space';
+      return '';
+    }
+
+    function displayShortcut(accelerator) {
+      return accelerator
+        .replace('CommandOrControl', 'Ctrl')
+        .replace('Control', 'Ctrl');
+    }
+
+    Promise.all([window.justType.getShortcut(), window.justType.getRecognitionMode()]).then(([shortcut, mode]) => {
+      shortcutLabel.textContent = shortcut.label;
+      recognitionMode = mode;
+      recognitionModeSelect.value = mode;
+      updateRecognitionDescription();
+    }).catch(error => {
+      console.error('Could not load app settings:', error);
+    });
+
+    settingsButton.addEventListener('click', showSettings);
+    window.justType.onOpenSettings(showSettings);
+    recognitionModeSelect.addEventListener('change', () => {
+      void changeRecognitionMode(recognitionModeSelect.value);
+    });
+    shortcutCapture.addEventListener('click', () => {
+      isCapturingShortcut = true;
+      shortcutError.textContent = '';
+      shortcutCapture.textContent = 'Press a key combination…';
+      shortcutCapture.focus();
+    });
+    shortcutDialog.addEventListener('keydown', event => {
+      if (!isCapturingShortcut || event.repeat) return;
+      event.preventDefault();
+      event.stopPropagation();
+
+      if (event.key === 'Escape' && !event.ctrlKey && !event.altKey) {
+        isCapturingShortcut = false;
+        shortcutCapture.textContent = displayShortcut(pendingShortcut);
+        return;
+      }
+
+      const key = shortcutKeyFromCode(event.code);
+      if (!key) {
+        shortcutError.textContent = 'Use a letter, number, function key, or Space.';
+        return;
+      }
+      if (!event.ctrlKey && !event.altKey) {
+        shortcutError.textContent = 'Include Ctrl or Alt in the shortcut.';
+        return;
+      }
+
+      const modifiers = [];
+      if (event.ctrlKey) modifiers.push('Control');
+      if (event.altKey) modifiers.push('Alt');
+      if (event.shiftKey) modifiers.push('Shift');
+      pendingShortcut = `${modifiers.join('+')}+${key}`;
+      shortcutCapture.textContent = displayShortcut(pendingShortcut);
+      shortcutError.textContent = '';
+      isCapturingShortcut = false;
+    });
+    shortcutSave.addEventListener('click', () => {
+      if (!pendingShortcut) return;
+      shortcutSave.disabled = true;
+      shortcutError.textContent = '';
+      window.justType.setShortcut(pendingShortcut).then(result => {
+        if (!result.ok) {
+          shortcutError.textContent = result.message;
+          return;
+        }
+        shortcutLabel.textContent = result.label;
+        shortcutDialog.close();
+      }).catch(error => {
+        console.error('Could not change keyboard shortcut:', error);
+        shortcutError.textContent = 'Could not change the keyboard shortcut.';
+      }).finally(() => {
+        shortcutSave.disabled = false;
+      });
+    });
+    shortcutCancel.addEventListener('click', () => shortcutDialog.close());
+    shortcutDialog.addEventListener('close', () => {
+      isCapturingShortcut = false;
+    });
+
+    function startWebSpeechRecognition() {
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Recognition) {
+        const error = new Error('Web Speech API is unavailable in this Electron build.');
+        error.code = 'WEB_SPEECH_UNAVAILABLE';
+        throw error;
+      }
+
+      const recognition = new Recognition();
+      currentSpeechRecognition = recognition;
+      recognition.lang = 'en-US';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      recognition.onstart = () => setListening(true);
+      recognition.onresult = event => {
+        let partial = '';
+        for (let index = event.resultIndex; index < event.results.length; index++) {
+          const result = event.results[index];
+          const text = result[0].transcript.trim();
+          if (result.isFinal) appendResult(text);
+          else if (text) partial += `${partial ? ' ' : ''}${text}`;
+        }
+        appendResult('', partial);
+      };
+      recognition.onerror = event => {
+        if (event.error === 'aborted') return;
+        if (event.error === 'no-speech') {
+          setStatus('No speech detected. Keep speaking…', 'listening');
+          return;
+        }
+
+        const message = event.error === 'network'
+          ? 'Electron could not connect to the Web Speech service. Your internet may still work; try offline recognition or another speech service.'
+          : event.error === 'not-allowed' || event.error === 'service-not-allowed'
+            ? 'Allow microphone and speech recognition access, then try again.'
+            : event.error === 'audio-capture'
+              ? 'No microphone is available.'
+              : `Online speech recognition failed (${event.error}).`;
+        void stop().then(() => setStatus(message, 'error')).catch(error => {
+          console.error('Could not stop online speech recognition cleanly:', error);
+          setStatus(message, 'error');
+        });
+      };
+      recognition.onend = () => {
+        if (currentSpeechRecognition !== recognition) return;
+        if (!isListening) {
+          currentSpeechRecognition = undefined;
+          return;
+        }
+        try {
+          recognition.start();
+        } catch (error) {
+          console.error('Could not resume online speech recognition:', error);
+          currentSpeechRecognition = undefined;
+          setListening(false);
+          setStatus('Online speech recognition stopped unexpectedly. Try again.', 'error');
+        }
+      };
+      recognition.start();
+      setListening(true);
+    }
+
+    async function startOfflineRecognition() {
+      setStatus('Waiting for microphone…');
+      mediaStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+        video: false
+      });
+
+      setStatus('Loading offline speech model…');
+      const model = await getModel();
+      currentRecognizer = new model.KaldiRecognizer();
+      currentRecognizer.addEventListener('result', event => {
+        appendResult(event.detail.result.text);
+      });
+      currentRecognizer.addEventListener('partialresult', event => {
+        appendResult('', event.detail.result.partial);
+      });
+
+      audioContext = new AudioContext({ sampleRate: 16000 });
+      await audioContext.resume();
+      const source = audioContext.createMediaStreamSource(mediaStream);
+      recognizerNode = audioContext.createScriptProcessor(4096, 1, 1);
+      const silentOutput = audioContext.createGain();
+      silentOutput.gain.value = 0;
+      recognizerNode.onaudioprocess = event => {
+        try {
+          currentRecognizer.acceptWaveform(event.inputBuffer);
+        } catch (error) {
+          console.error('Audio recognition failed:', error);
+          setStatus('Speech recognition encountered an error.', 'error');
+        }
+      };
+      source.connect(recognizerNode);
+      recognizerNode.connect(silentOutput);
+      silentOutput.connect(audioContext.destination);
+      setListening(true);
+    }
+
+    async function start() {
+      isStarting = true;
+      toggle.disabled = true;
+      buttonLabel.textContent = 'Starting…';
+      finalText = transcript.value;
+
+      try {
+        if (recognitionMode === 'web-speech') {
+          setStatus('Connecting to online speech recognition…');
+          startWebSpeechRecognition();
+        } else {
+          await startOfflineRecognition();
+        }
+      } catch (error) {
+        console.error(`Could not start ${recognitionMode} speech recognition:`, error);
+        const message = error.code === 'WEB_SPEECH_UNAVAILABLE'
+          ? 'Web Speech API is unavailable in this Electron build. Choose offline recognition instead.'
+          : error.name === 'NotAllowedError'
+            ? 'Allow microphone access in Windows settings, then try again.'
+            : 'Could not start speech recognition. Check your connection and microphone, then try again.';
+        await stop();
+        setStatus(message, 'error');
+      } finally {
+        isStarting = false;
+        toggle.disabled = false;
+        if (!isListening) buttonLabel.textContent = 'Start speaking';
+      }
+    }
+
+    async function stop() {
+      isListening = false;
+      toggle.setAttribute('aria-pressed', 'false');
+      buttonLabel.textContent = 'Start speaking';
+      if (currentSpeechRecognition) {
+        const recognition = currentSpeechRecognition;
+        currentSpeechRecognition = undefined;
+        try {
+          recognition.stop();
+        } catch (error) {
+          if (error.name !== 'InvalidStateError') throw error;
+        }
+      }
+      recognizerNode?.disconnect();
+      recognizerNode = undefined;
+      mediaStream?.getTracks().forEach(track => track.stop());
+      mediaStream = undefined;
+      if (audioContext && audioContext.state !== 'closed') await audioContext.close();
+      audioContext = undefined;
+      currentRecognizer?.remove();
+      currentRecognizer = undefined;
+      if (!isStarting) setStatus('');
+    }
+
+    toggle.addEventListener('click', toggleDictation);
+
+    window.justType.onDictationShortcut(() => {
+      transcript.focus();
+      transcript.setSelectionRange(transcript.value.length, transcript.value.length);
+      toggleDictation();
+    });
+
+    transcript.addEventListener('input', () => {
+      if (!isListening && !isStarting) finalText = transcript.value;
+    });
+  </script>
+</body>
+</html>
