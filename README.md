@@ -2,6 +2,10 @@
 
 A small Windows desktop speech-to-text notepad. Choose offline recognition with the bundled Vosk English (US) model or online recognition through the Web Speech API. Recognized speech is written directly into the text area; the app does not generate AI replies.
 
+## Download
+
+Download the Windows apps from the [latest GitHub Release](https://github.com/AlvaroEyza/Free-Speech-to-Text-local-app/releases/latest). Choose the **Setup** executable to install Just Type or the **portable** executable to run it without installation. Both include the speech model and do not require Node.js.
+
 ## Run from source
 
 1. Install Node.js.
